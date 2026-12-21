@@ -34,6 +34,8 @@ Le flash réussi ne prouve pas un démarrage autonome. La relance observée apr�
 
 ## Références
 
-- [Contrat de démarrage Orchard](https://github.com/OrchardLinux/orchard/blob/main/docs/boot-contract.md) — l’état amont évolue; vérifier le statut actuel et la prise en charge propre au J81.
+- [Compatibilité Orchard](https://github.com/OrchardLinux/orchard/blob/main/docs/compatibility.md) — J81 est listé comme pris en charge; cela ne prouve pas le démarrage autonome.
+- [Contrat de démarrage Orchard](https://github.com/OrchardLinux/orchard/blob/main/docs/boot-contract.md) — l’hôte place m1n1 sur l’appareil; `autoboot=1` lui fait démarrer l’entrée par défaut. Cela reste distinct d’un démarrage à froid sans hôte.
+- [Expériences Orchard du chargeur](https://github.com/OrchardLinux/orchard/blob/main/docs/bring-up/bootloader/experiments.md) — vérifier les résultats propres au SoC/J81 avant de tirer une conclusion matérielle.
 - [Outils hôte Orchard](https://github.com/OrchardLinux/tools)
 - [Suivi de ce dépôt](SUIVI.md)

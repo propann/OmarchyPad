@@ -12,6 +12,7 @@ Mis à jour le 21 décembre 2026. Ce journal distingue les faits observés des f
 | Mise à jour du système | Réussie | `omarchy update` exécuté; espace libre suffisant constaté après l’installation des paquets documentés localement. |
 | Menu d’applications | Configuration en cours de validation | L’extension utilisateur a été corrigée pour utiliser le fournisseur `apps`; après redémarrage du shell, il faut confirmer le clic tactile sur l’iPad déverrouillé. |
 | Démarrage autonome depuis l’iPad | Non démontré | Après redémarrage, la relance observée a requis l’ordinateur, Orchard et DFU. |
+| Compatibilité amont actuelle | J81 listé comme pris en charge; boot autonome non établi | La [matrice Orchard](https://github.com/OrchardLinux/orchard/blob/main/docs/compatibility.md) liste l’iPad Air 2 Wi‑Fi (`j81`, `iPad5,3`). Le [contrat de boot](https://github.com/OrchardLinux/orchard/blob/main/docs/boot-contract.md) décrit le chargement de m1n1 par l’hôte; son autoboot sélectionne l’entrée une fois ce chargeur lancé. Cela ne démontre pas un démarrage à froid sans hôte. |
 | Matériel et stabilité longue | Incomplets | Tactile physique, boutons, capteurs, réseau et session prolongée à qualifier séparément. |
 
 ## Procédure qui a réussi
@@ -22,15 +23,12 @@ Les captures de l’interface et le relevé des incidents sont disponibles dans 
 
 ## Prochaines étapes
 
-1. Corriger durablement `seatd` dans la source de release puis reconstruire et auditer une nouvelle image.
-2. Refaire le flash J81 avec les versions et empreintes exactes consignées dans le manifeste de cette nouvelle release.
-3. Valider sur l’appareil les contrôles tactiles, boutons, capteurs, réseau, veille/réveil et une session prolongée.
-4. Documenter séparément tout mécanisme de lancement côté ordinateur; ne pas le présenter comme un démarrage autonome de l’iPad.
-5. Ne publier de nouvelle image ou d’artefact que si sa licence, son intégrité et son contenu ont été vérifiés.
+Les missions et critères de sortie sont tenus dans [FEUILLE-DE-ROUTE.md](FEUILLE-DE-ROUTE.md). Priorités immédiates : corriger `seatd` à la source, rechercher le chemin de boot J81, puis bâtir et auditer une image candidate avant tout nouveau flash.
 
 ## Politique de preuve
 
 - Un build réussi ne prouve pas le démarrage matériel.
 - Une capture d’écran ne prouve pas le tactile physique.
 - Un lancement par ordinateur ne prouve pas l’autonomie au démarrage.
+- « Pris en charge » dans une matrice de compatibilité amont ne prouve pas chaque fonction matérielle ni le démarrage autonome.
 - Les journaux, captures brutes, identifiants matériels, clés et artefacts d’installation restent hors du dépôt public.
