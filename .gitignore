@@ -1,0 +1,53 @@
+# Secrets et credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+id_rsa*
+id_ed25519*
+known_hosts
+private/
+firmware-keys/
+credentials/
+
+# Images, firmware et sorties de flash/build
+*.ipsw
+*.img
+*.iso
+*.bin
+*.ipa
+*.tar.zst
+*.rootfs
+*.blocks
+/build/
+/dist/
+/out/
+/target/
+/cache/
+/work/
+
+# Résultats locaux et captures d’écran
+*.log
+*.png
+*.jpg
+*.jpeg
+*.webp
+captures/
+evidence/raw/
+!docs/assets/*.webp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Éditeurs et système
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

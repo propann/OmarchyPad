@@ -1,0 +1,15 @@
+leger htop lsof iproute2 iputils rsync ncdu jq tmux openssh
+systeme btop htop sysstat iotop iftop lsof strace ltrace psmisc procps-ng util-linux time hyperfine inxi dmidecode smartmontools lm_sensors
+reseau iproute2 iputils bind ldns mtr traceroute ethtool tcpdump wireshark-cli iperf3 nload bmon vnstat socat curl wget whois openssl
+stockage parted gptfdisk dosfstools exfatprogs ntfs-3g btrfs-progs xfsprogs e2fsprogs lvm2 mdadm cryptsetup nvme-cli hdparm ncdu gdu fio
+sauvegarde rsync borg restic rclone ddrescue testdisk tar zstd unzip 7zip
+securite audit lynis clamav yara rkhunter nftables fail2ban apparmor usbguard arch-audit pacman-contrib
+identites openssh gnupg age sops pass keepassxc libfido2 pam-u2f oath-toolkit
+journaux logrotate lnav less jq yq ripgrep fd fzf parallel moreutils
+automatisation ansible ansible-lint shellharden shfmt git tmux rsync sshfs python-pipx just
+conteneurs podman buildah skopeo podman-compose kubectl helm k9s dive crun
+virtualisation qemu-base libvirt virt-manager virt-viewer dnsmasq qemu-system-aarch64
+services nginx caddy haproxy postgresql mariadb-clients sqlite valkey
+supervision prometheus prometheus-node-exporter glances netdata
+materiel usbutils pciutils lshw libinput evtest minicom picocom screen dtc libimobiledevice usbmuxd
+diagnostic gdb binutils elfutils perf valgrind stress-ng memtester python-pytest

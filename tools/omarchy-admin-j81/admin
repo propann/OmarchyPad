@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Administration Omarchy A • iPad Air 2 J81. Sans argument, affiche le bilan."""
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent
+PROFILES = {name: packages for name, *packages in
+            (line.split() for line in (ROOT / "profils.txt").read_text().splitlines())}
+REPORTS = {
+    "systeme": ["uname -srm", "uptime", "free -h", "systemctl --failed --no-pager"],
+    "reseau": ["ip -brief address", "ip route", "ss -s"],
+    "stockage": ["lsblk -o NAME,SIZE,TYPE,FSTYPE,RO,MOUNTPOINTS", "df -h /"],
+    "services": ["systemctl list-units --type=service --state=running --no-pager"],
+    "journaux": ["journalctl --disk-usage", "journalctl -p err -b -n 25 --no-pager"],
+    "securite": ["ss -lntu", "pacman -Qm"],
+    "materiel": ["lscpu", "lsusb", "lspci"],
+    "sauvegarde": ["findmnt -rn -o TARGET,FSTYPE", "systemctl list-timers --no-pager"],
+}
+
+
+def query(*args):
+    return subprocess.check_output(["/usr/bin/pacman", *args], text=True).splitlines()
+
+
+def on_ipad():
+    if platform.machine() != "aarch64":
+        return False
+    try:
+        ids = Path("/proc/device-tree/compatible").read_bytes().split(b"\0")
+        return b"apple,j81" in ids and bool(query("-Q", "omarchy-a"))
+    except (OSError, subprocess.CalledProcessError):
+        return False
+
+
+def inventory(live):
+    if not live:
+        data = json.loads((ROOT / "image.json").read_text())
+        return set(data["installes"]), {k: f"{v}/{k}" for k, v in data["depots"].items()}
+    installed = set(query("-Qq"))
+    repos = {}
+    for line in query("-Sl", "core", "extra", "alarm"):
+        repo, package, *_ = line.split()
+        repos.setdefault(package, f"{repo}/{package}")
+    return installed, repos
+
+
+def classify(names, installed, repos):
+    names = set(names)
+    missing = names - installed
+    return sorted(names & installed), sorted(missing & repos.keys()), sorted(missing - repos.keys())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", nargs="?", default="bilan",
+                        choices=["bilan", "plan", "installer", "voir", "cible"])
+    parser.add_argument("profils", nargs="*")
+    args = parser.parse_args()
+    live = on_ipad()
+    if args.action == "cible":
+        return 0 if live else 1
+    if not live and args.action in ("voir", "installer"):
+        sys.exit("Action réservée à l’iPad J81 sous Omarchy A ARM64.")
+    if args.action == "voir":
+        if len(args.profils) != 1 or args.profils[0] not in REPORTS:
+            parser.error("Choisir un diagnostic parmi " + ", ".join(REPORTS))
+        failed = False
+        for command in REPORTS[args.profils[0]]:
+            print(f"\n$ {command}", flush=True)
+            if not shutil.which(command.split()[0]):
+                print("Commande absente")
+                failed = True
+            elif subprocess.run(command.split()).returncode:
+                failed = True
+        return int(failed)
+    if set(args.profils) - PROFILES.keys():
+        parser.error("Profils disponibles : " + ", ".join(PROFILES))
+    if args.action == "installer" and not args.profils:
+        parser.error("Nommer les profils à installer")
+    installed, repos = inventory(live)
+    print("iPad J81 • système en cours" if live else "Image iPad J81 • Omarchy A 0.6.2 ARM64 • inventaire hors ligne")
+    selected = args.profils or list(PROFILES)
+    packages = set()
+    for profile in selected:
+        packages.update(PROFILES[profile])
+        found, available, absent = classify(PROFILES[profile], installed, repos)
+        print(f"{profile:17} {len(found):3} présents  {len(available):3} référencés  {len(absent):2} indisponibles")
+    found, available, absent = classify(packages, installed, repos)
+    print(f"Total unique : {len(packages)} dont {len(found)} installés, {len(available)} à ajouter et {len(absent)} indisponibles")
+    if absent:
+        print("Indisponibles :", *absent)
+    if args.action == "bilan":
+        print("Diagnostics avec ./admin voir :", *REPORTS)
+        return 0
+    targets = [repos[name] for name in available]
+    print("Paquets à ajouter :", *targets)
+    if args.action == "plan":
+        print("Déjà présents :", *found)
+        return 0
+    if absent:
+        sys.exit("Installation du groupe annulée, profil incomplet.")
+    if not targets:
+        return 0
+    if os.geteuid() == 0 or not sys.stdin.isatty():
+        sys.exit("Lancer depuis un terminal utilisateur sans sudo.")
+    print("Vérifiez aussi les dépendances et conflits dans la transaction pacman.")
+    if input("Installer sur cet iPad ? Tapez OUI : ") != "OUI":
+        return 1
+    if not on_ipad():
+        sys.exit("Cible J81 non confirmée")
+    return subprocess.call(["/usr/bin/sudo", "/usr/bin/pacman", "-S", "--needed", *targets])
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, subprocess.CalledProcessError) as error:
+        sys.exit(f"Erreur locale : {error}")

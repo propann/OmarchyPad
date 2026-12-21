@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -u
+cd -- "$(dirname -- "$(realpath -- "$0")")" || exit 1
+command -v gum >/dev/null || exec ./admin
+options=("Bilan" "Préparer un profil")
+if ./admin cible; then options+=("Diagnostic" "Installer un profil"); fi
+while true; do
+  action=$(gum choose --header "Omarchy A • iPad Air 2 J81" "${options[@]}" "Quitter") || exit 0
+  case "$action" in
+    Bilan) ./admin ;;
+    Diagnostic)
+      section=$(gum choose systeme reseau stockage services journaux securite materiel sauvegarde) || continue
+      ./admin voir "$section" ;;
+    *profil)
+      profile=$(cut -d' ' -f1 profils.txt | gum choose) || continue
+      if [[ $action == Installer* ]]; then
+        ./admin installer "$profile"
+      else
+        ./admin plan "$profile"
+      fi ;;
+    *) exit 0 ;;
+  esac
+  read -r -p "Entrée pour revenir au menu " || exit 0
+done
