@@ -23,9 +23,10 @@ La procédure efface le stockage interne sélectionné et remplace iPadOS. La te
 - [`docs/BRANCHES.md`](docs/BRANCHES.md) — stratégie Git pour les contributions.
 - [`AGENTS.md`](AGENTS.md) — contexte et règles communs aux agents IA.
 - [`docs/FEUILLE-DE-ROUTE.md`](docs/FEUILLE-DE-ROUTE.md) — missions numérotées et critères de sortie.
+- [`docs/INVENTAIRE-APPLICATIONS.md`](docs/INVENTAIRE-APPLICATIONS.md) — paquets, applications visibles, outil admin et validations manquantes.
 - [`tools/omarchy-admin-j81/`](tools/omarchy-admin-j81/) — menu facultatif de diagnostics et de profils de paquets ARM64.
 
-Les images de système, firmwares, clés de démarrage, caches, captures brutes et journaux machine ne sont pas distribués dans ce dépôt. Le petit catalogue `image.json` du module d’administration est un relevé de paquets de l’image Omarchy A 0.6.2-1; sur la tablette, le script interroge le système démarré.
+Les images de système, firmwares, clés de démarrage, caches, captures brutes et journaux machine ne sont pas distribués dans ce dépôt. `image.json` est un ancien relevé de paquets de l’image Omarchy A 0.6.2-1; voir l’[inventaire SSH actuel](docs/INVENTAIRE-APPLICATIONS.md) pour l’état live de la tablette.
 
 ## Références amont
 

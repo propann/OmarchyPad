@@ -11,7 +11,7 @@
 | M03 | P0 | Établir la chaîne de démarrage J81 | Identifier précisément Pongo/iBoot/m1n1, partitions et comportement après extinction; essais consignés séparément; démarrage autonome prouvé ou blocage amont documenté | Recherche amont commencée; test matériel à faire |
 | M04 | P1 | Construire et auditer une image candidate | Manifeste de versions, empreintes, espace disque, paquets et configuration; aucun secret ni artefact non autorisé dans Git | À faire |
 | M05 | P1 | Reflasher et valider le démarrage de base | Image auditée flashée sur la cible confirmée; boot, journaux utiles expurgés et résultat daté consignés | À faire après M02–M04 |
-| M06 | P1 | Valider l’interface et les entrées | Menu Apps, recherche, lancement, tactile, clavier AZERTY et veille/réveil testés sur l’appareil | Incomplet |
+| M06 | P1 | Valider l’interface et les applications | Menu Apps, recherche, applications du [catalogue](INVENTAIRE-APPLICATIONS.md), tactile, clavier AZERTY et veille/réveil testés sur l’appareil; besoin d’un assistant IA évalué sans secret dans Git | Incomplet |
 | M07 | P1 | Valider le matériel | Wi‑Fi, Bluetooth, audio, caméras, capteurs, boutons, batterie et charge testés individuellement; limites recensées | Incomplet |
 | M08 | P2 | Valider stabilité et récupération | Session prolongée, redémarrage logiciel, extinction, reprise et procédure de récupération documentés | À faire |
 | M09 | P2 | Préparer une release reproductible | Documentation relue, liens vérifiés, empreintes publiables, captures nettoyées, branche `develop` intégrée puis PR vers `main` | À faire |
