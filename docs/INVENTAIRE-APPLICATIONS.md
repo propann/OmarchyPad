@@ -25,6 +25,8 @@ Autres lanceurs présents : Foot Client/Server, `lstopo`, et les utilitaires cam
 
 Versions de composants relevées : `omarchy-a 0.6.2-4`, `quickshell 0.3.2.r7.g2b4501a-15`, `labwc 1:0.20.2-30`, `greetd 0.10.3-2.1`, `seatd 0.9.3-1`, `nmap 7.993-2` et `wireshark-cli 5.0.0-1`.
 
+Le relevé ciblé n’a trouvé ni suite de traitement de texte ni éditeur classique (`nvim`, `vim`, `nano`), ni outil de dessin (GIMP, Krita, Inkscape, Pinta), ni lecteur ou logiciel musical (mpv, VLC, Audacity, Ardour, LMMS). `Little Arms 0.1.2-1` est un client terminal/multiplexeur pour Rex. PipeWire et FFmpeg sont présents comme composants multimédia, sans interface de lecture musicale.
+
 `greetd`, `seatd`, `bluetooth` et `NetworkManager` étaient actifs au moment du contrôle. `labwc`, `quickshell` et `foot` figuraient parmi les processus de session; aucun des lanceurs applicatifs de la liste ci-dessus n’était actif à cet instant.
 
 L’unité `omarchy-channel-edge.service` était en échec. Son journal montre que la synchronisation des dépôts n’a pas pu résoudre `pkgs.omarchy.org`, `github.com` et `mirror.archlinuxarm.org`. Pacman a également demandé une clé PGP inconnue dans cette tentative. La synchronisation des bases a échoué et le service s’est terminé avec le code 1. Ne pas relancer cette bascule avant d’avoir décidé si le canal edge/noyau de développement est voulu et vérifié la connectivité et la confiance de la clé.

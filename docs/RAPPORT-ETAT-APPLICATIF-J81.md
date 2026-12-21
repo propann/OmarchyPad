@@ -29,6 +29,16 @@ La racine dispose de 59 Go, dont 7,1 Go utilisés et 52 Go libres. `greetd`, `se
 
 Les outils `nmap 7.993-2` et `wireshark-cli 5.0.0-1` sont également installés. Aucun paquet ni lanceur portant un nom Mistral, Ollama, OpenAI, assistant ou ChatGPT n’a été trouvé lors du contrôle ciblé.
 
+## Écriture, dessin et musique
+
+| Usage | État du relevé | Détail |
+| --- | --- | --- |
+| Traitement de texte | Aucun logiciel repéré | Aucun paquet ou lanceur LibreOffice Writer, AbiWord, OnlyOffice ou équivalent repéré. Aucun éditeur texte classique (`nvim`, `vim`, `nano`) n’est installé. |
+| Dessin | Aucune application repérée | Aucun paquet ou lanceur GIMP, Krita, Inkscape, Pinta ou équivalent repéré. `omacam` est le lanceur Camera; `qv4l2`/`qvidcap` sont des utilitaires vidéo, pas des outils de dessin. |
+| Musique | Aucun lecteur ou logiciel de production repéré | Pas de lanceur ou paquet mpv, VLC, Audacity, Ardour, LMMS ou lecteur similaire. PipeWire et FFmpeg sont présents comme infrastructure audio/vidéo, pas comme interface de bibliothèque musicale. |
+
+`Little Arms 0.1.2-1` est un client Linux pour Rex, décrit comme terminal/multiplexeur. Ce n’est ni un traitement de texte ni une application de création graphique.
+
 ## État de la session et des services
 
 La session graphique utilise `labwc 1:0.20.2-30` et `quickshell 0.3.2.r7.g2b4501a-15`. Au moment du relevé, les processus applicatifs visibles parmi les noms contrôlés étaient `labwc`, `quickshell` et `foot`; Firefox, Files, Calculator, Camera, Omactivity, Omaweb et ZAP n’étaient pas lancés.
