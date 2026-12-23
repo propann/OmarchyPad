@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Omarchy theme background changes for intros
+
+[Path]
+PathChanged=%h/.local/state/omarchy/current
+Unit=omarchypad-theme-intro.service
+
+[Install]
+WantedBy=graphical-session.target

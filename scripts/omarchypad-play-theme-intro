@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+state="$HOME/.local/state/omarchy"
+background="$state/current/background"
+helper="$HOME/.local/bin/omarchy-theme-bg-boot-intro"
+last="$state/omarchypad-last-intro"
+
+sleep 1
+[[ ${OMARCHYPAD_NATIVE_INTROS:-0} == 1 ]] && exit 0
+selected=$(readlink -f "$background" 2>/dev/null || true)
+[[ -n $selected ]] || exit 0
+intro=$($helper --resolve-only "$selected" || true)
+[[ -n $intro && -f $intro ]] || exit 0
+
+now=$(date +%s)
+if [[ -f $last ]]; then
+  read -r previous previous_time < "$last" || true
+  if [[ ${previous:-} == "$selected" && $((now - ${previous_time:-0})) -lt 8 ]]; then
+    exit 0
+  fi
+fi
+
+export OMARCHY_SESSION_ID="labwc-${XDG_SESSION_ID:-session}-$(date +%s%N)"
+$helper
+printf '%s %s\n' "$selected" "$now" > "$last"
+# OWE is software-rendered on this J81; release the warm renderer after the
+# one-shot intro has returned to the still image.
+systemctl --user restart owed.service

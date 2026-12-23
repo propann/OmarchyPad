@@ -1,0 +1,16 @@
+[Unit]
+Description=OmarchyPad : surveille l'iPad et démarre Omarchy depuis le DFU
+Documentation=https://github.com/propann/OmarchyPad/blob/develop/docs/ARCHITECTURE-DEMARRAGE.md
+StartLimitBurst=5
+StartLimitIntervalSec=1min
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/lib/omarchypad/boot-j81/ipad-launch-watch.sh
+Restart=always
+RestartSec=5
+Nice=5
+
+[Install]
+WantedBy=default.target

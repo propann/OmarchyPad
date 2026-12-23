@@ -26,6 +26,7 @@ credentials/
 /build/
 /dist/
 /out/
+/\.build-cache/
 /target/
 /cache/
 /work/

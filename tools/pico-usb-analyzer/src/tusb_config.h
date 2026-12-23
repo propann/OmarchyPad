@@ -1,0 +1,30 @@
+#ifndef TUSB_CONFIG_H
+#define TUSB_CONFIG_H
+
+#define CFG_TUSB_OS OPT_OS_PICO
+#ifndef DFU_WATCH_NATIVE_USB_HOST
+#define DFU_WATCH_NATIVE_USB_HOST 0
+#endif
+#if DFU_WATCH_NATIVE_USB_HOST
+#define CFG_TUD_ENABLED 0
+#define CFG_TUH_RPI_PIO_USB 0
+#define CFG_TUD_CDC 0
+#else
+#define CFG_TUD_ENABLED 1
+#define CFG_TUH_RPI_PIO_USB 1
+#define CFG_TUD_CDC 1
+#endif
+#define CFG_TUH_ENABLED 1
+#define CFG_TUH_ENUMERATION_BUFSIZE 256
+#define CFG_TUH_HUB 0
+#define CFG_TUH_DEVICE_MAX 1
+#define CFG_TUH_CDC 0
+#define CFG_TUH_HID 0
+#define CFG_TUD_CDC_RX_BUFSIZE 64
+#define CFG_TUD_CDC_TX_BUFSIZE 256
+#define CFG_TUD_CDC_EP_BUFSIZE 64
+#define CFG_TUD_ENDPOINT0_SIZE 64
+#define CFG_TUSB_MEM_SECTION
+#define CFG_TUSB_MEM_ALIGN __attribute__((aligned(4)))
+
+#endif

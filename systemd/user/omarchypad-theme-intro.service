@@ -1,0 +1,7 @@
+[Unit]
+Description=Play the selected Omarchy background intro on J81
+After=owed.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/omarchypad-play-theme-intro
