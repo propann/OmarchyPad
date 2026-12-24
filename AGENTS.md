@@ -83,7 +83,7 @@ La feuille de route et ses critères de sortie sont dans [`docs/FEUILLE-DE-ROUTE
   `codex/j81-root-image-workspace` (`074f582`), runner
   `preparation-j81/compilation/orchard-tools-current`
   (`0c6a260`), documentation `docs/brief-roadmap` (voir `git log -1`). Elles restent
-  séparées; aucun push public n’a été fait. Le flash `.3` a été autorisé explicitement
+  séparées. Le flash `.3` a été autorisé explicitement
   par l’utilisateur et est terminé.
 - Vérifications passées : audit Orchard de `.3`; syntaxe shell; tests ciblés
   `test_wireshark_capture`, `test_package`, `test_owe_background`,
@@ -92,6 +92,37 @@ La feuille de route et ses critères de sortie sont dans [`docs/FEUILLE-DE-ROUTE
   bloqué car Rustup tentait d’écrire dans `/home/azoth/.rustup`, hors racine
   autorisée. Les commandes et critères détaillés sont dans
   [`docs/PLAN-PROCHAINE-IMAGE.md`](docs/PLAN-PROCHAINE-IMAGE.md).
+
+## Mise à jour du contexte — 24 décembre 2026
+
+- La présentation communautaire FR/EN/ES est dans
+  [`docs/PRESENTATION-COMMUNAUTE.md`](docs/PRESENTATION-COMMUNAUTE.md). Le README
+  utilise une bannière pixel-art originale `docs/assets/omarchypad-pixel-art.webp`;
+  elle représente le J81, le démarrage assisté et le petit analyseur OLED. La
+  capture réelle de Zenmap reste dans `docs/CAPTURES.md`.
+- La procédure de flash, les versions Orchard observées, empreintes et contrôles
+  sont dans [`docs/PROCEDURE-FLASH-J81.md`](docs/PROCEDURE-FLASH-J81.md). Le dépôt
+  n’embarque pas la release locale; cloner OmarchyPad seul ne suffit pas pour
+  flasher. Ne pas présenter la procédure comme entièrement reproductible avant
+  d’avoir documenté une construction publique et ses sources épinglées.
+- Stylet sur le J81 : Apple Pencil, y compris 1re génération, non compatible avec
+  l’iPad Air 2; S Pen Samsung non compatible avec son numériseur. Un stylet
+  capacitif passif peut agir comme un doigt, sans pression ni rejet de paume.
+  Orchard marque l’écran tactile J81 comme pris en charge, mais le stylet n’a pas
+  été testé sur cette installation. Références :
+  [fiche J81 Orchard](https://github.com/OrchardLinux/orchard/blob/main/docs/devices/j81.md),
+  [compatibilité Apple Pencil](https://support.apple.com/en-gb/108937).
+- État Git public : l’utilisateur a demandé de pousser l’ensemble. Le push Git
+  du terminal était sans identifiants. Le snapshot complet (60 fichiers modifiés
+  ou ajoutés par rapport à `main`) a été publié via la connexion GitHub sur
+  `docs/omarchypad-showcase-20261223`, commit `232205cadd9b693c015e66611dbdb0d4992d2f1c`.
+  Cette branche distante est basée sur `main` et contient l’état complet des
+  fichiers dans un seul commit; les 53 commits propres à la branche locale ne
+  sont pas individuellement transposés. L’ancienne branche distante
+  `docs/brief-roadmap` avait cinq commits divergents : ne pas la forcer ni la
+  remplacer. La branche locale reste `docs/brief-roadmap`, HEAD `993f921` au
+  dernier contrôle. Avant toute publication ultérieure, comparer les têtes et
+  conserver les deux historiques.
 
 ## Reprise après interruption
 
@@ -107,8 +138,9 @@ La feuille de route et ses critères de sortie sont dans [`docs/FEUILLE-DE-ROUTE
 4. Reporter dans `SUIVI.md` les essais concrets d’interface, capture, OWE,
    veille et réseau. Ne pas qualifier une appli sur sa seule présence dans
    pacman ou dans un fichier `.desktop`.
-5. Garder les artefacts et dépôts upstream hors Git OmarchyPad. Aucun push
-   public n’a été fait.
+5. Garder les artefacts et dépôts upstream hors Git OmarchyPad. La branche
+   publique `docs/omarchypad-showcase-20261223` contient le snapshot complet
+   publié; ne pas pousser par force sur `docs/brief-roadmap`.
 
 ## Références principales
 
