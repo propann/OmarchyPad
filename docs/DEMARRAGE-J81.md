@@ -8,6 +8,10 @@ avant de conclure.
 Statuts employés : **observé** (vu sur l’appareil, daté), **reproduit** (vu plusieurs fois),
 **à vérifier**, **non résolu**.
 
+> **25 décembre 2026** — Redémarrer une tablette *allumée* sans DFU devient possible, et la
+> piste `kexec` décrite plus bas a un correctif amont essayé sur J81. Voir
+> [REDEMARRAGE-J81.md](REDEMARRAGE-J81.md). Le démarrage à froid reste inchangé.
+
 ## Les trois résultats
 
 | Résultat | État au 21 décembre 2026 | Preuve |

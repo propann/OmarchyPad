@@ -13,4 +13,7 @@ L’installation exige un terminal interactif, une confirmation littérale `OUI`
 
 `image.json` est un instantané de catalogue issu de l’image Omarchy A 0.6.2-1, réduit aux paquets installés et aux noms nécessaires aux profils proposés. Il sert uniquement au plan hors ligne sur PC et ne reflète pas forcément les dépôts actuels. Sur l’iPad reconnu, `admin` lit les paquets installés et les dépôts du système démarré. Vérifier les dépendances, conflits et espace disque affichés avant de confirmer.
 
+`activer-blackarch` ajoute le dépôt BlackArch, nécessaire aux profils `ba-*`. Voir
+[docs/BLACKARCH-J81.md](../../docs/BLACKARCH-J81.md).
+
 Ce petit utilitaire ne flashe pas l’appareil, ne configure aucun service et n’active pas de profil automatiquement.

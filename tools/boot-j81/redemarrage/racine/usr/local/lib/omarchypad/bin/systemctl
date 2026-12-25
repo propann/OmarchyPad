@@ -1,0 +1,4 @@
+#!/bin/sh
+# Raccord d'OmarchyPad : visible du seul « omarchy-system reboot ».
+[ "${1:-}" = reboot ] && exec /usr/local/bin/omarchypad-redemarrer auto
+exec /usr/bin/systemctl "$@"

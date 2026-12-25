@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Ajoute le dépôt BlackArch (aarch64) à Omarchy A, SUR LA TABLETTE. N'installe aucun outil.
+#
+# Usage : sudo ./activer-blackarch [--sha256 EMPREINTE] | --retirer | --verifier
+#
+# Le script officiel strap.sh n'est lancé que si son empreinte est celle attendue. Elle
+# change quand BlackArch le met à jour : la relire sur https://blackarch.org/downloads.html
+# puis la donner avec --sha256.
+set -euo pipefail
+CONF=${PACMAN_CONF:-/etc/pacman.conf}
+sha=dc0737cc75d64d03e9ec2212f989f17cdcf0162c2db5980e256093e293abfb8b   # relevée le 25/12/2026
+
+# pacman prend un nom dans le premier dépôt qui le contient : BlackArch doit être dernier,
+# sinon il pourrait remplacer des paquets d'Orchard, d'Omarchy ou d'Arch Linux ARM.
+verifier() {
+  local depots; depots=$(sed -n 's/^\[\(.*\)\]$/\1/p' "$CONF" | grep -vx options)
+  [[ $(tail -1 <<<"$depots") == blackarch && $(grep -cx blackarch <<<"$depots") == 1 ]] || {
+    echo "BlackArch absent, en double, ou pas en dernier : $(tr '\n' ' ' <<<"$depots")" >&2; return 1; }
+  echo "ordre des dépôts correct : $(tr '\n' ' ' <<<"$depots")"
+}
+
+case ${1:-} in
+  --verifier) verifier; exit ;;
+  --retirer)
+    [[ $EUID == 0 ]] || { echo 'à lancer avec sudo' >&2; exit 2; }
+    sed -i '/^\[blackarch\]$/,/^Include *=.*blackarch-mirrorlist$/d' "$CONF"
+    echo 'dépôt retiré ; les outils déjà installés restent en place'; exit ;;
+  --sha256) sha=${2:?empreinte manquante} ;;
+  '') ;;
+  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
+[[ $EUID == 0 ]] || { echo 'à lancer avec sudo' >&2; exit 2; }
+[[ $(uname -m) == aarch64 ]] || { echo 'refus : prévu pour la tablette (aarch64)' >&2; exit 1; }
+
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+curl -fsSL https://blackarch.org/strap.sh -o "$tmp/strap.sh"
+echo "$sha  $tmp/strap.sh" | sha256sum -c --quiet || {
+  echo 'refus : empreinte inattendue. Comparer avec https://blackarch.org/downloads.html' >&2; exit 1; }
+cp -p "$CONF" "$CONF.avant-blackarch"
+echo 'À la question « Perform full system upgrade? », répondre n : la mise à jour passe par omarchy update.'
+sh "$tmp/strap.sh"
+verifier || { cp -p "$CONF.avant-blackarch" "$CONF"; echo 'pacman.conf remis comme avant' >&2; exit 1; }
+echo 'Ensuite : omarchy update, puis ./admin plan ba-web'

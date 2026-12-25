@@ -13,3 +13,7 @@ services nginx caddy haproxy postgresql mariadb-clients sqlite valkey
 supervision prometheus prometheus-node-exporter glances netdata
 materiel usbutils pciutils lshw libinput evtest minicom picocom screen dtc libimobiledevice usbmuxd
 diagnostic gdb binutils elfutils perf valgrind stress-ng memtester python-pytest
+ba-web ffuf feroxbuster gobuster nikto sqlmap whatweb
+ba-reseau masscan bettercap responder netexec
+ba-secrets john hydra kerbrute
+ba-analyse binwalk foremost volatility3

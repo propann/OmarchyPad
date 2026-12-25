@@ -100,9 +100,19 @@ systemd utilisateur. Les codes de sortie et les réglages sont documentés dans
 ./tests/test-lanceur.sh        # 10 cas, avec de faux lsusb et orchard
 ```
 
+## `redemarrage/` — redémarrer sans DFU
+
+S'installe **sur la tablette**. Contrairement aux outils ci-dessus, il écrit dans `/etc` et
+`/usr/local`, et se retire avec `installer.sh --uninstall`. Voir
+[docs/REDEMARRAGE-J81.md](../../docs/REDEMARRAGE-J81.md).
+
+```sh
+./tests/test-redemarrage.sh    # 21 cas, sans tablette
+```
+
 ## `appliquer-correctifs.sh`
 
-Pose les correctifs C1, C2 et C4 dans un arbre de construction `omarchy-a`, en démonstration
+Pose les correctifs C1, C2, C4 et C5 dans un arbre de construction `omarchy-a`, en démonstration
 par défaut. Refuse un arbre déjà modifié (un seul écrivain à la fois) sauf `--force`, et ne
 duplique rien au second passage.
 

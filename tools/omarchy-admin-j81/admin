@@ -44,7 +44,11 @@ def inventory(live):
         return set(data["installes"]), {k: f"{v}/{k}" for k, v in data["depots"].items()}
     installed = set(query("-Qq"))
     repos = {}
-    for line in query("-Sl", "core", "extra", "alarm"):
+    names = ["core", "extra", "alarm"]
+    # En dernier : un nom présent dans Arch vient d'Arch, jamais de BlackArch.
+    if "blackarch" in subprocess.check_output(["/usr/bin/pacman-conf", "--repo-list"], text=True).split():
+        names.append("blackarch")
+    for line in query("-Sl", *names):
         repo, package, *_ = line.split()
         repos.setdefault(package, f"{repo}/{package}")
     return installed, repos

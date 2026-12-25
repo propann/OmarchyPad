@@ -1,0 +1,6 @@
+#!/bin/bash
+# OmarchyPad : /usr/local/bin passe avant /usr/bin dans la session. On lance le vrai
+# omarchy-system (il ferme les fenêtres et affiche le message) ; seul son appel à
+# « systemctl reboot » est redirigé, par le raccord placé en tête du PATH.
+[[ ${1:-} == reboot ]] && export PATH=/usr/local/lib/omarchypad/bin:$PATH
+exec /usr/bin/omarchy-system "$@"

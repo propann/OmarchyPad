@@ -1,0 +1,14 @@
+[Unit]
+Description=OmarchyPad : charge le noyau pour un redemarrage a chaud (kexec)
+Documentation=https://github.com/propann/OmarchyPad
+# Sans essais valides sur la tablette, cette unite ne fait rien.
+ConditionPathExists=/var/lib/omarchypad/kexec-preuves
+RequiresMountsFor=/boot /var/tmp
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/omarchypad-redemarrer armer
+
+[Install]
+WantedBy=multi-user.target

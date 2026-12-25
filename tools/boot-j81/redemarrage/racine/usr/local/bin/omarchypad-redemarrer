@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# Redémarrer Omarchy sur le J81 sans passer par le DFU, quand c'est possible.
+#
+# Usage : omarchypad-redemarrer <commande>
+#   etat              dit ce qui est possible maintenant (ne change rien)
+#   auto              ce que fait le bouton Redémarrer : chaud si prouvé, sinon doux
+#   doux              relance tout l'OS, garde le noyau (systemctl soft-reboot)
+#   chaud             relance aussi le noyau par kexec, s'il est armé
+#   chaud --essai     premier essai kexec sur ce noyau : root, tablette branchée au PC
+#   valider           après un essai réussi : enregistre la preuve (root)
+#   armer             charge le noyau en mémoire (root ; lancé au démarrage par systemd)
+#   complet           vrai redémarrage : DFU et ordinateur nécessaires ensuite
+#
+# kexec n'est utilisé par le bouton qu'après PREUVES_MIN essais validés sur CE noyau :
+# sans les correctifs d'arrêt du T7001 (OrchardLinux/linux#617), il peut geler la tablette.
+set -uo pipefail
+
+R=${OMARCHYPAD_RACINE:-}            # préfixe des bancs de test ; vide sur la tablette
+ETAT=$R/var/lib/omarchypad
+PREUVES=$ETAT/kexec-preuves         # une ligne par essai validé : noyau boot_id
+ESSAI=$ETAT/kexec-essai             # essai en cours : noyau boot_id
+PREUVES_MIN=3
+SYSTEMCTL=${OMARCHYPAD_SYSTEMCTL:-/usr/bin/systemctl}
+KEXEC=${OMARCHYPAD_KEXEC:-kexec}
+NOYAU=${OMARCHYPAD_NOYAU:-$(uname -r)}
+
+dire() { printf '%s\n' "$*"; }
+refus() { printf 'refus : %s\n' "$*" >&2; exit 1; }
+est_root() { [[ ${OMARCHYPAD_UID:-$EUID} == 0 ]]; }
+boot_id() { cat "$R/proc/sys/kernel/random/boot_id"; }
+
+est_j81() { tr '\0' '\n' <"$R/proc/device-tree/compatible" 2>/dev/null | grep -qx 'apple,j81'; }
+venu_de_kexec() { [[ -e $R/proc/device-tree/chosen/linux,booted-from-kexec ]]; }
+kexec_charge() { [[ $(cat "$R/sys/kernel/kexec_loaded" 2>/dev/null) == 1 ]]; }
+nb_preuves() {
+  [[ -r $PREUVES ]] || { echo 0; return; }
+  awk -v n="$NOYAU" '$1 == n && !vu[$2]++ { c++ } END { print c + 0 }' "$PREUVES"
+}
+prouve() { (( $(nb_preuves) >= PREUVES_MIN )); }
+# /run survit au soft-reboot : sans cette règle, greetd croit l'autologin déjà fait et
+# l'écran reste noir.
+doux_pret() { grep -qs '^r! /run/greetd\.run' "$R/etc/tmpfiles.d/omarchypad-soft-reboot.conf"; }
+
+# L'entrée BLS du noyau qui tourne. Jamais un autre : kexec réutilise le device tree en
+# mémoire, qui ne correspond qu'à ce noyau.
+entree() {
+  local f trouve=()
+  for f in "$R"/boot/loader/entries/*.conf; do
+    [[ -r $f ]] || continue
+    [[ $(awk '$1 == "version" { print $2; exit }' "$f") == "$NOYAU" ]] || continue
+    # Une seule racine est la bonne si plusieurs systèmes partagent /boot.
+    local racine; racine=$(grep -oE 'root=PARTUUID=[^ ]+' "$R/proc/cmdline" | head -1)
+    [[ -z $racine ]] || grep -qiF -- "$racine" "$f" || continue
+    trouve+=("$f")
+  done
+  (( ${#trouve[@]} == 1 )) || { echo "${#trouve[@]} entrée(s) /boot pour le noyau $NOYAU, une attendue" >&2; return 1; }
+  printf '%s\n' "${trouve[0]}"
+}
+
+charger() {
+  est_root || refus 'charger un noyau demande root'
+  est_j81 || refus "cet appareil n'est pas un J81"
+  [[ -e $R/sys/kernel/kexec_loaded ]] || refus 'ce noyau est compilé sans kexec'
+  command -v "$KEXEC" >/dev/null || refus 'kexec absent : installer kexec-tools'
+  local conf image p tmp
+  conf=$(entree) || exit 1
+  image=$(awk '$1 == "linux" { print $2; exit }' "$conf")
+  [[ -n $image && -r $R/boot$image ]] || refus "noyau illisible : /boot$image"
+  tmp=$(mktemp -d "$R/var/tmp/omarchypad-kexec.XXXXXX") || refus 'pas de dossier temporaire'
+  # shellcheck disable=SC2064
+  trap "rm -rf -- '$tmp'" EXIT
+  # L'entrée BLS accepte une Image arm64 brute ou gzip ; kexec veut la brute.
+  if [[ $(od -An -tx1 -N2 "$R/boot$image" | tr -d ' \n') == 1f8b ]]; then
+    gzip -dc "$R/boot$image" >"$tmp/Image" || refus 'noyau gzip corrompu'
+  else
+    cp "$R/boot$image" "$tmp/Image" || refus 'copie du noyau impossible'
+  fi
+  [[ $(od -An -tx1 -j56 -N4 "$tmp/Image" | tr -d ' \n') == 41524d64 ]] || refus "/boot$image n'est pas une Image arm64"
+  # Plusieurs initrd se concatènent tels quels, dans l'ordre, comme le fait m1n1.
+  : >"$tmp/initrd"
+  while read -r p; do
+    [[ -r $R/boot$p ]] || refus "initrd illisible : /boot$p"
+    cat "$R/boot$p" >>"$tmp/initrd" || refus 'copie de l’initrd impossible'
+  done < <(awk '$1 == "initrd" { print $2 }' "$conf")
+  [[ -s $tmp/initrd ]] || refus "aucun initrd dans ${conf##*/}"
+  "$KEXEC" -s -l "$tmp/Image" --initrd="$tmp/initrd" --command-line="$(cat "$R/proc/cmdline")" ||
+    refus 'kexec a refusé le chargement (EBUSY = cœurs non arrêtables par ce noyau)'
+  kexec_charge || refus 'kexec dit avoir réussi, mais le noyau ne voit aucune image'
+  dire "armé : $NOYAU (${conf##*/})"
+}
+
+doux() {
+  doux_pret || refus "règle greetd absente (/etc/tmpfiles.d/omarchypad-soft-reboot.conf) : l'écran resterait noir"
+  "$SYSTEMCTL" soft-reboot --no-wall
+}
+
+chaud() {
+  if [[ ${1:-} == --essai ]]; then
+    est_root || refus 'un essai demande root'
+    charger
+    mkdir -p "$ETAT"
+    printf '%s %s\n' "$NOYAU" "$(boot_id)" >"$ESSAI"
+    dire 'Essai kexec. Au retour du bureau : sudo omarchypad-redemarrer valider'
+    dire 'Écran figé plus de 2 minutes : combo DFU puis orchard launch, comme avant.'
+    sync
+  else
+    prouve || refus "kexec non prouvé sur $NOYAU ($(nb_preuves)/$PREUVES_MIN essais validés)"
+    kexec_charge || refus 'aucun noyau chargé : voir systemctl status omarchypad-kexec'
+  fi
+  "$SYSTEMCTL" kexec --no-wall
+}
+
+valider() {
+  est_root || refus 'valider demande root'
+  local noyau avant
+  [[ -r $ESSAI ]] && read -r noyau avant <"$ESSAI" || refus "aucun essai en cours (chaud --essai d'abord)"
+  [[ $noyau == "$NOYAU" ]] || refus "l'essai portait sur $noyau, pas sur $NOYAU"
+  [[ $avant != "$(boot_id)" ]] || refus "le noyau n'a pas redémarré depuis l'essai"
+  venu_de_kexec || refus "ce démarrage ne vient pas de kexec (retour par DFU ?) : l'essai a échoué"
+  printf '%s %s\n' "$NOYAU" "$(boot_id)" >>"$PREUVES"
+  rm -f "$ESSAI"
+  dire "essai validé : $(nb_preuves)/$PREUVES_MIN sur $NOYAU"
+  if prouve; then dire 'Le bouton Redémarrer utilisera kexec dès le prochain démarrage.'; fi
+}
+
+etat() {
+  local v attente
+  dire "noyau            : $NOYAU"
+  if venu_de_kexec; then v='kexec (sans ordinateur)'; else v='ordinateur (DFU)'; fi
+  dire "démarré par      : $v"
+  if doux_pret; then v='prêt'; else v='NON : règle greetd absente'; fi
+  dire "redémarrage doux : $v"
+  if [[ ! -e $R/sys/kernel/kexec_loaded ]]; then v='impossible : noyau sans kexec'
+  elif prouve; then if kexec_charge; then v='prêt'; else v='prouvé, mais pas armé'; fi
+  else v="non prouvé sur ce noyau ($(nb_preuves)/$PREUVES_MIN essais)"; fi
+  dire "redémarrage chaud: $v"
+  attente=$(for f in "$R"/usr/lib/modules/*/vmlinuz; do
+    [[ -e $f ]] || continue; f=${f%/vmlinuz}
+    [[ ${f##*/} == "$NOYAU" || -e $f/.orchard-kept ]] || printf '%s ' "${f##*/}"; done)
+  [[ -z $attente ]] || dire "noyau en attente : ${attente% } (il faudra un redémarrage complet, par DFU)"
+}
+
+case ${1:-} in
+  etat) etat ;;
+  auto) if prouve && kexec_charge; then chaud; else doux; fi ;;
+  doux) doux ;;
+  chaud) chaud "${2:-}" ;;
+  valider) valider ;;
+  armer) prouve || { dire "kexec non prouvé sur $NOYAU : rien à armer"; exit 0; }; charger ;;
+  complet) exec "$SYSTEMCTL" reboot --no-wall ;;
+  -h | --help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) sed -n '4,14p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+esac

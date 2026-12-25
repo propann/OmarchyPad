@@ -88,9 +88,23 @@ verifie_present  socle 'clavier tactile compilé' 'usr/share/omarchy/trials/wvkb
 
 # Correctifs visés par la prochaine image.
 corr() { if (( cible )); then echo correctif; else echo info; fi; }
-verifie_contenu  "$(corr)" 'C1 seatd : /run inscriptible' 'etc/systemd/system/seatd.service.d/10-run.conf' 'ReadWritePaths=/run'
+# L'amont livre C1 sous le nom run-socket.conf ; notre ancien drop-in s'appelait 10-run.conf.
+seatd_run=etc/systemd/system/seatd.service.d/run-socket.conf
+present "$seatd_run" || seatd_run=etc/systemd/system/seatd.service.d/10-run.conf
+verifie_contenu  "$(corr)" 'C1 seatd : /run inscriptible' "$seatd_run" 'ReadWritePaths=/run'
 verifie_contenu  "$(corr)" 'C2 GPU : option powervr'      'etc/modprobe.d/60-powervr-j81.conf' 'exp_hw_support=1'
-verifie_contenu  "$(corr)" 'C4 edge : réessai après échec'   'usr/lib/systemd/system/omarchy-channel-edge.service' 'Restart=on-failure'
+edge=usr/lib/systemd/system/omarchy-channel-edge.service
+if present "$edge"; then
+  verifie_contenu "$(corr)" 'C4 edge : réessai après échec' "$edge" 'Restart=on-failure'
+else
+  ligne "$(corr)" 'C4 edge : réessai après échec' PASS 'unité retirée par l’amont'
+fi
+verifie_contenu  "$(corr)" 'C5 soft-reboot : marqueur greetd' 'etc/tmpfiles.d/omarchypad-soft-reboot.conf' '^r! /run/greetd.run'
+verifie_present  "$(corr)" 'C5 commande de redémarrage' 'usr/local/bin/omarchypad-redemarrer'
+verifie_present  "$(corr)" 'C5 bouton Redémarrer' 'usr/local/bin/omarchy-system'
+verifie_present  "$(corr)" 'C5 raccord systemctl' 'usr/local/lib/omarchypad/bin/systemctl'
+verifie_present  "$(corr)" 'C5 kexec-tools' 'usr/bin/kexec'
+verifie_present  "$(corr)" 'C5 armement kexec activé' 'etc/systemd/system/multi-user.target.wants/omarchypad-kexec.service'
 
 if [[ -n $paquets ]]; then
   if [[ ! -r $paquets ]]; then
