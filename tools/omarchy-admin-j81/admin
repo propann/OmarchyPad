@@ -65,6 +65,8 @@ def main():
     parser.add_argument("action", nargs="?", default="bilan",
                         choices=["bilan", "plan", "installer", "voir", "cible"])
     parser.add_argument("profils", nargs="*")
+    parser.add_argument("--sans-absents", action="store_true",
+                        help="installer ce qui existe au lieu de refuser un profil incomplet")
     args = parser.parse_args()
     live = on_ipad()
     if args.action == "cible":
@@ -107,7 +109,7 @@ def main():
     if args.action == "plan":
         print("Déjà présents :", *found)
         return 0
-    if absent:
+    if absent and not args.sans_absents:
         sys.exit("Installation du groupe annulée, profil incomplet.")
     if not targets:
         return 0

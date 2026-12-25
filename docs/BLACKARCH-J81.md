@@ -16,17 +16,28 @@ Linux ARM et se dit compatible aarch64. Pas de VM ni de second système.
 
 ## Mise en route, sur la tablette
 
+Tout d’un coup, après un flash : `./tools/apres-flash.sh`, voir
+[FLASH-AUTRE-PC.md](FLASH-AUTRE-PC.md). Ou à la main :
+
 ```sh
 omarchy update
 cd tools/omarchy-admin-j81
 sudo ./activer-blackarch
 ./admin plan ba-web
-./admin installer ba-web
+./admin installer ba-web --sans-absents
 ```
 
-Profils ajoutés : `ba-web`, `ba-reseau`, `ba-secrets`, `ba-analyse`. La disponibilité de
-chaque paquet en aarch64 n’est **pas vérifiée** : `admin plan` la donne, et `installer`
-refuse un profil incomplet. Retirer alors le nom absent de `profils.txt`.
+| Profil | Outils | Dépôt |
+| --- | --- | --- |
+| `pentest` | nmap, hydra, nikto, gobuster, hashcat, aircrack-ng, sqlmap, john, masscan | Arch Linux ARM |
+| `ba-web` | ffuf, feroxbuster, nuclei, whatweb, wfuzz, dirsearch | BlackArch |
+| `ba-reseau` | naabu, dnsrecon, responder, netexec, enum4linux-ng | BlackArch |
+| `ba-secrets` | kerbrute, wordlistctl | BlackArch |
+| `ba-recherche` | subfinder, amass, theharvester, sherlock | BlackArch |
+
+Les recettes BlackArch de ces outils déclarent `aarch64` ou `any` (relevé du 25 décembre
+2026). Cela ne prouve pas que chaque paquet est publié : `admin plan` donne la réponse, et
+`--sans-absents` installe le reste.
 
 Pas de profil radio : l’hôte USB ne marche pas sur J81, donc pas de clé Wi-Fi externe, et
 le mode moniteur du Wi-Fi interne n’est pas vérifié.

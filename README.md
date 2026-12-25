@@ -34,6 +34,7 @@ La procédure efface le stockage interne sélectionné et remplace iPadOS. La te
 - [`tools/boot-j81/`](tools/boot-j81/README.md) — scripts de diagnostic reproductibles et recette de contrôle après flash.
 - [`docs/ANIMATIONS-J81.md`](docs/ANIMATIONS-J81.md) — préparation des vidéos officielles pour les thèmes, profils portrait/paysage et limites du rendu OWE.
 - [`docs/PLUGINS-ET-PIMP-J81.md`](docs/PLUGINS-ET-PIMP-J81.md) — plugins Quickshell présents, état activé, limites du CLI Labwc et pistes tactiles.
+- [`docs/FLASH-AUTRE-PC.md`](docs/FLASH-AUTRE-PC.md) — flasher depuis n’importe quel PC, puis tout installer en un script.
 - [`docs/REDEMARRAGE-J81.md`](docs/REDEMARRAGE-J81.md) — redémarrer une tablette allumée sans DFU : soft-reboot, puis kexec.
 - [`docs/BLACKARCH-J81.md`](docs/BLACKARCH-J81.md) — ajouter les outils BlackArch à Omarchy A.
 - [`docs/DEMARRAGE-J81.md`](docs/DEMARRAGE-J81.md) — chaîne de démarrage observée, dix méthodes recensées, pourquoi l’hôte reste nécessaire.
